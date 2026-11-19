@@ -1,0 +1,29 @@
+library(dplyr)
+
+
+data <- read.csv("ACHS_Data.csv")
+View(data)
+unique(data$EmplId.Empl.Rcd)
+
+data <- data |>
+  mutate(region = case_when(
+    City %in% c("HARTFORD", "WETHERSFIELD", "NEWINGTON", "ROCKY HILL",
+                "MANCHESTER", "WINDSOR LOCKS", "ENFIELD",
+                "WEST HARTFORD")                              ~ "Hartford Metro",
+    City %in% c("FARMINGTON", "MIDDLETOWN", "CHESHIRE",
+                "NEW BRITAIN", "WATERBURY")                   ~ "Central CT",
+    City %in% c("STORRS", "WILLIMANTIC", "DANIELSON")        ~ "Northeast CT",
+    City %in% c("NEW HAVEN", "DANBURY", "BRIDGEPORT", "NORWALK",
+                "STAMFORD", "WINSTED", "GROTON", "NORWICH")  ~ "Southern CT",
+    TRUE ~ "Other"
+  ))
+
+unique(data$region)
+
+data <- data %>%
+  mutate(
+    Empl_ID = substr(`EmplId.Empl.Rcd`, 1, 16),
+    empl_rcd = substr(`EmplId.Empl.Rcd`, 17, 32)
+  )
+unique(data$Empl_ID)
+unique(data$empl_rcd)
