@@ -41,6 +41,12 @@ s$r.squared                                 # about 0.662
 s0$r.squared                                # about 0.161
 anova(base, final)                          # Union improves the fit
 
+# Check: should overtime (ot_k) stay in the model?
+final_no_ot <- lm(lrate ~ Seniority + Gender + region + Union, data = dat)
+AIC(final, final_no_ot)                     # lower is better; final should be lower
+BIC(final, final_no_ot)                     # lower is better; final should be lower
+anova(final_no_ot, final)                   # F = 32.09, p < 0.0001
+
 # Part 2: interpretation of coefficients and findings
 # coefficients, 95% CIs, and percent change in salary
 tab1 <- data.frame(s$coefficients, confint(final))
