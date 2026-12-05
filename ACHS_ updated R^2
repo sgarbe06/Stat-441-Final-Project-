@@ -20,9 +20,11 @@ dat <- raw |>
          region = relevel(region, ref = "Central CT"),
          Union  = relevel(Union, ref = "Correctional Officers (NP-4)"),
          lrate  = log(Annual_Rate),
-         ot_k   = Overtime / 1000)
+         ot_k   = Overtime / 1000) |>
+  filter(!Annual_Rate < 5000)
 
-nrow(dat)                                   # 39463
+
+nrow(dat)                                   # 39462
 table(dat$region)                           # 4 regions
 table(dat$Gender)
 nlevels(dat$Union)                          # 64 union groups
@@ -31,13 +33,13 @@ nlevels(dat$Union)                          # 64 union groups
 base  <- lm(lrate ~ Seniority + ot_k + Gender + region, data = dat)
 final <- lm(lrate ~ Seniority + ot_k + Gender + region + Union, data = dat)
 formula(final)
-nobs(final)                                 # 39463
+nobs(final)                                 # 39462
 
 s  <- summary(final)
 s0 <- summary(base)
 
 # checks
-s$r.squared                                 # about 0.662
+s$r.squared                                 # about 0.664
 s0$r.squared                                # about 0.161
 anova(base, final)                          # Union improves the fit
 
