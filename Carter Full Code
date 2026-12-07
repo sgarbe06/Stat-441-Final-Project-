@@ -1,0 +1,41 @@
+# My code runs off of Hermela's code, so I use dat from her code as well as final.
+# If mine is put together with Hermela's, it should run smooth.
+
+#3.3 Residual Diagnostics
+# Figure 4: the key diagnostic figure 
+par(mfrow = c(1, 3))
+plot(final, which = c(1, 2, 3))   
+par(mfrow = c(1,1))
+
+#Multicollinearity check
+vif(final)
+
+#Independence Check
+dat$res <- resid(final)
+
+# 1. Average residual per department
+dept_means <- tapply(dat$res, dat$Department, mean)
+cat("Number of departments:", length(dept_means), "\n")
+summary(dept_means)            # Numbers mentioned in report
+
+# 2. Test: do residual averages differ by department?
+anova(lm(res ~ Department, data = dat))
+
+
+#3.4 Post Hoc Analysis
+# Post Hoc Check
+Anova(final)    # Region is significant w/ 4 levels
+
+# Tukey comparisons of region
+tuk <- pairs(emmeans(final, ~ region), adjust = "tukey")
+tuk_ci <- as.data.frame(confint(tuk))
+tuk_ci$Pct_Diff  <- 100*(exp(tuk_ci$estimate) - 1)
+tuk_ci$Pct_Lower <- 100*(exp(tuk_ci$lower.CL) - 1)
+tuk_ci$Pct_Upper <- 100*(exp(tuk_ci$upper.CL) - 1)
+tuk_ci$p.adj     <- as.data.frame(tuk)$p.value
+
+# Table for report
+{
+  cat("\nTukey pairwise comparisons of region (first minus second)\n")
+  print(tuk_ci[, c("contrast", "Pct_Diff", "Pct_Lower", "Pct_Upper", "p.adj")], digits = 3, row.names = FALSE)
+}
