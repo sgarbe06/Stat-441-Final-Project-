@@ -61,14 +61,6 @@ tab1$Pct_Upper  <- 100*(exp(tab1$CI_Upper) - 1)
 tab1_main <- tab1[!grepl("^Union", rownames(tab1)), ]   # leave out the 63 union rows
 exp(coef(final)[1])                         # baseline salary in dollars
 
-# Tukey comparisons of region
-tuk <- pairs(emmeans(final, ~ region), adjust = "tukey")
-tuk_ci <- as.data.frame(confint(tuk))
-tuk_ci$Pct_Diff  <- 100*(exp(tuk_ci$estimate) - 1)
-tuk_ci$Pct_Lower <- 100*(exp(tuk_ci$lower.CL) - 1)
-tuk_ci$Pct_Upper <- 100*(exp(tuk_ci$upper.CL) - 1)
-tuk_ci$p.adj     <- as.data.frame(tuk)$p.value
-
 # Part 3: numbering and referencing key figures and tables
 cat("\nTable 3.1. Coefficients, 95% CIs, and percent change in salary (union terms omitted)\n")
 print(round(tab1_main, 4))
@@ -81,21 +73,50 @@ print(rbind(
 cat("\nTable 3.3. Type II tests for each predictor\n")
 print(Anova(final, type = 2))
 
-cat("\nTable 3.4. Tukey pairwise comparisons of region (first minus second)\n")
-print(tuk_ci[, c("contrast","Pct_Diff","Pct_Lower","Pct_Upper","p.adj")])
+# Residual Diagnostics
+par(mfrow = c(1, 3))
+plot(final, which = c(1, 2, 3))   
+par(mfrow = c(1,1))
 
-# Figure 3.1: residual diagnostics
-par(mfrow = c(1, 2))
-qqnorm(resid(final), main = "Figure 3.1a. Normal Q-Q plot", cex.main = 0.9)
-qqline(resid(final))
-plot(fitted(final), resid(final), xlab = "Fitted", ylab = "Residual",
-     main = "Figure 3.1b. Residuals vs fitted", cex.main = 0.9)
-abline(h = 0)
+#Multicollinearity check
+vif(final)
+
+#Independence Check
+dat$res <- resid(final)
+
+# 1. Average residual per department
+dept_means <- tapply(dat$res, dat$Department, mean)
+cat("Number of departments:", length(dept_means), "\n")
+summary(dept_means)            # Numbers mentioned in report
+
+# 2. Test: do residual averages differ by department?
+anova(lm(res ~ Department, data = dat))
+
+# Post Hoc Check
+Anova(final)    # Region is significant w/ 4 levels
+
+# Tukey comparisons of region
+tuk <- pairs(emmeans(final, ~ region), adjust = "tukey")
+tuk_ci <- as.data.frame(confint(tuk))
+tuk_ci$Pct_Diff  <- 100*(exp(tuk_ci$estimate) - 1)
+tuk_ci$Pct_Lower <- 100*(exp(tuk_ci$lower.CL) - 1)
+tuk_ci$Pct_Upper <- 100*(exp(tuk_ci$upper.CL) - 1)
+tuk_ci$p.adj     <- as.data.frame(tuk)$p.value
+
+# Table for report
+{
+  cat("\nTukey pairwise comparisons of region (first minus second)\n")
+  print(tuk_ci[, c("contrast", "Pct_Diff", "Pct_Lower", "Pct_Upper", "p.adj")], digits = 3, row.names = FALSE)
+}
 
 # Optional: check the one data-error row (rate of about $1,600 but gross pay of about $433,000)
 dat |> filter(Annual_Rate < 5000) |> select(Annual_Rate, Total_Gross, Union)
 
-
+# R and Library Ciatations
+print(citation(), style = "text")            # R itself
+print(citation("dplyr"), style = "text")
+print(citation("car"), style = "text")
+print(citation("emmeans"), style = "text")
 
 ################################################################################################################################################################################################################
 
